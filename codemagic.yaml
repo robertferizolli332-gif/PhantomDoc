@@ -1,32 +1,36 @@
 workflows:
-  phantomdoc-ios:
-    name: PhantomDoc iOS (unsigned IPA)
+  docuflow-ios:
+    name: DocuFlow iOS (unsigned IPA)
     max_build_duration: 120
     instance_type: mac_mini_m2
     environment:
       xcode: latest
     scripts:
-      - name: Build and package unsigned iOS app
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate the Xcode project
+        script: xcodegen generate --spec project.yml
+      - name: Build unsigned Release app
         script: |
           set -euo pipefail
-
           xcodebuild \
-            -project "$CM_BUILD_DIR/PhantomDoc.xcodeproj" \
-            -scheme PhantomDoc \
+            -project DocuFlow.xcodeproj \
+            -scheme DocuFlow \
             -destination 'generic/platform=iOS' \
             -configuration Release \
-            -derivedDataPath "$CM_BUILD_DIR/build/DerivedData" \
+            -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             build
-
-          app_path="$CM_BUILD_DIR/build/DerivedData/Build/Products/Release-iphoneos/PhantomDoc.app"
+      - name: Package unsigned IPA
+        script: |
+          set -euo pipefail
+          app_path="build/DerivedData/Build/Products/Release-iphoneos/DocuFlow.app"
           test -d "$app_path"
-          mkdir -p "$CM_BUILD_DIR/build/PhantomDocIPA/Payload"
-          cp -R "$app_path" "$CM_BUILD_DIR/build/PhantomDocIPA/Payload/"
-
+          mkdir -p build/ios/ipa/Payload
+          cp -R "$app_path" build/ios/ipa/Payload/
           (
-            cd "$CM_BUILD_DIR/build/PhantomDocIPA"
-            /usr/bin/zip -qr -X "$CM_BUILD_DIR/PhantomDoc-unsigned.ipa" Payload/PhantomDoc.app
+            cd build/ios/ipa
+            /usr/bin/zip -qr -X DocuFlow.ipa Payload/DocuFlow.app
           )
     artifacts:
-      - PhantomDoc-unsigned.ipa
+      - build/ios/ipa/DocuFlow.ipa

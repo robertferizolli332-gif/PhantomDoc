@@ -1,9 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// The application entry point.
+/// Starts DocuFlow with the document library as its root.
 @main
-struct PhantomDocApp: App {
+struct DocuFlowApp: App {
     init() {
         UITextView.appearance().backgroundColor = .clear
     }

@@ -1,0 +1,36 @@
+name: DocuFlow
+
+options:
+  bundleIdPrefix: com.productivity
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "15.0"
+
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    SWIFT_VERSION: "5.0"
+
+targets:
+  DocuFlow:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/DocuFlow
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.productivity.docuflow
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+    info:
+      properties:
+        CFBundleDisplayName: DocuFlow
+        NSPhotoLibraryUsageDescription: "DocuFlow uses photos you select to create PDF documents."
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+
+schemes:
+  DocuFlow:
+    build:
+      targets:
+        DocuFlow: all

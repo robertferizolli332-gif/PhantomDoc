@@ -1,66 +1,64 @@
-# PhantomDoc
+# DocuFlow
 
-**A local-first iOS app for placing an encrypted message after a photo PDF's end marker.**
+**A calm, local-first PDF library with a device-protected notes vault.**
 
-PhantomDoc creates a normal, viewable, single-page photo PDF and appends an authenticated encrypted message to the PDF data. Open the PDF in PhantomDoc again to recover the message with the password.
+DocuFlow helps you import and read PDFs, turn a selected photo into a PDF, and keep encrypted notes in a clearly named companion file. Notes are not embedded in or concealed inside the PDF.
 
-> **Status:** The app source and build configuration are on the `validation/ios-build-20261229` branch. The CodeMagic workflow currently packages an **unsigned** IPA; signing is required before iOS will install it.
+## Features
 
-## What it does
+- Import PDFs from Files and keep a local library.
+- Read PDFs with page navigation and text search, using PDFKit.
+- Create a single-page PDF from a photo selected with Apple's photo picker.
+- Share PDFs through the system share sheet.
+- Protect the Encrypted Notes screen with a six-digit PIN and persistent attempt delays.
+- Encrypt notes with AES-GCM using a random 256-bit key stored in the iOS Keychain.
+- Save notes as versioned `.docuflow-note` companion files alongside PDFs.
 
-### Create
+## How encrypted notes work
 
-1. Enter a message and password.
-2. Select a photo.
-3. Generate and share the Phantom PDF.
+The PIN gates the app's notes screen; it is not used as the encryption key. DocuFlow generates a random AES key and stores it in the device-only Keychain. Each note is authenticated and encrypted with AES-GCM, then saved as a separate JSON companion file with a visible format identifier and version.
 
-The photo fills a PDF page. The message is encrypted locally with AES-GCM and stored after the PDF's `%%EOF` marker, so it is not visible on the page.
-
-### Decrypt
-
-1. Select the Phantom PDF in the app.
-2. Enter the password used to create it.
-3. View the recovered message.
-
-The app looks for the `PHANTOM_START` marker and authenticates/decrypts the bytes that follow it. A wrong password or modified payload will not decrypt successfully.
-
-## Privacy and security
-
-- Photo selection, encryption, PDF creation, and extraction happen on-device. PhantomDoc does not upload documents or messages.
-- AES-GCM provides encryption and tamper detection. The key is derived as `SHA256(password)` to match the current implementation.
-- **Use a long, unique password.** SHA-256 is fast and unsalted here; it is not a password-hardening function, so weak passwords can be guessed offline.
-- The payload is concealed from ordinary PDF viewing, **not made undetectable**. Anyone inspecting the PDF's raw bytes can find the marker. PDF editors or sharing services may remove trailing bytes and destroy the payload.
-- The shareable PDF is written to temporary storage and removed after the share sheet closes.
-
-PhantomDoc is a proof-of-concept concealment format, not a substitute for a reviewed secure-messaging system.
+This is a **device-local vault**, not a portable password-encrypted archive. A copied companion file cannot be decrypted on another device because that device does not have the original Keychain key. Reinstalling the app or losing the device may make these notes unrecoverable. Keep separate backups of source PDFs and consider this limitation before storing important information.
 
 ## Build locally
 
 Requirements:
 
-- Xcode with the iOS 15.0 SDK or newer
-- No third-party packages or CocoaPods
+- Xcode with an iOS 15 SDK or newer
+- XcodeGen (`brew install xcodegen`)
+- No third-party Swift packages or CocoaPods
 
-Open `PhantomDoc.xcodeproj`, select the `PhantomDoc` scheme, choose an iOS Simulator, and run. The project deployment target is iOS 15.0.
+Generate and open the project:
 
-## Build with CodeMagic
+```sh
+xcodegen generate --spec project.yml
+open DocuFlow.xcodeproj
+```
 
-The repository-root [`codemagic.yaml`](codemagic.yaml) defines the `PhantomDoc iOS (unsigned IPA)` workflow. In CodeMagic, select the `validation/ios-build-20261229` branch and scan for the configuration file.
+Select the `DocuFlow` scheme and an iOS Simulator or connected device. The deployment target is iOS 15.0.
 
-The workflow builds for iOS and packages `PhantomDoc-unsigned.ipa` as a CodeMagic artifact. **That unsigned IPA cannot be installed on a device as-is.** To sideload it, configure an Apple signing certificate and a matching provisioning profile in CodeMagic, then use a signing/export workflow.
+## CodeMagic
 
-## Project layout
+The root [`codemagic.yaml`](codemagic.yaml) installs XcodeGen, generates the project, builds an unsigned Release app, and packages `build/ios/ipa/DocuFlow.ipa` as a build artifact.
+
+The IPA is unsigned and cannot be installed on a device as-is. Configure Apple code signing in CodeMagic for a sideloadable build. Never commit signing certificates, provisioning profiles, or passwords to this repository.
+
+## Privacy
+
+DocuFlow processes documents and notes locally. It does not upload content to a server. The companion note's JSON header identifies it as a DocuFlow encrypted note; it is an ordinary visible file, not hidden PDF data.
+
+## Source layout
 
 ```text
-Sources/PhantomDoc/
-  PhantomDocApp.swift
+Sources/DocuFlow/
+  DocuFlowApp.swift
   ContentView.swift
-  ImagePicker.swift
-  DocumentPicker.swift
-  PhantomEngine.swift
-  ShareSheet.swift
-PhantomDoc.xcodeproj/
+  PDFViewerScreen.swift
+  EncryptedNotesView.swift
+  PDFCryptoService.swift
+  Pickers.swift
+project.yml
 codemagic.yaml
 ```
 
-The app uses SwiftUI, PhotosUI, CryptoKit, UIKit, and UniformTypeIdentifiers from Apple's SDKs.
+The app uses Apple's SwiftUI, PDFKit, PhotosUI, CryptoKit, Security, UIKit, and UniformTypeIdentifiers frameworks.
