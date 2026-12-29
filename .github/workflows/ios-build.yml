@@ -1,0 +1,30 @@
+name: iOS Simulator Build
+
+on:
+  push:
+    branches:
+      - "validation/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build PhantomDoc for iOS Simulator
+        run: >-
+          xcodebuild
+          -project PhantomDoc.xcodeproj
+          -scheme PhantomDoc
+          -sdk iphonesimulator
+          -configuration Debug
+          CODE_SIGNING_ALLOWED=NO
+          build
