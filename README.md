@@ -4,6 +4,8 @@
 
 DocuFlow helps you import and read PDFs, turn a selected photo into a PDF, and keep encrypted notes in a clearly named companion file. Notes are not embedded in or concealed inside the PDF.
 
+> **Current version:** `main` contains the maintained DocuFlow app and CodeMagic workflow. The `validation/ios-build-20261229` branch is an earlier prototype; use `main` when connecting or building the current app.
+
 ## Features
 
 - Import PDFs from Files and keep a local library.
